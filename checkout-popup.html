@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Pregled Korpe - Popup</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  body { font-family: 'Instrument Sans', sans-serif; }
+  .line-clamp-2 { display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body class="min-h-screen bg-[#F5F5F5] flex items-center justify-center p-6">
+
+<button onclick="otvoriCheckout()" class="bg-[#E8192C] text-white text-[16px] font-bold px-8 py-4 hover:bg-[#c8111f] transition-colors shadow-lg">
+  Otvori Pregled Korpe
+</button>
+
+<!-- ========== POPUP ========== -->
+<div id="checkout" hidden class="fixed inset-0 z-[1100] flex items-end sm:items-center justify-center p-0 sm:p-4" style="background: rgba(0,0,0,0.55)">
+  <div id="checkoutPanel" class="bg-white w-full sm:max-w-[680px] max-h-[95vh] sm:max-h-[90vh] shadow-2xl flex flex-col overflow-hidden" onclick="event.stopPropagation()">
+
+    <!-- HEADER -->
+    <div class="flex items-center justify-between px-5 sm:px-6 py-4 border-b border-[#F0F0F0] shrink-0">
+      <h2 id="popupNaslov" class="text-[18px] sm:text-[20px] font-bold text-black">Pregled Korpe</h2>
+      <button onclick="zatvoriCheckout()" aria-label="Zatvori" class="w-9 h-9 rounded-full flex items-center justify-center hover:bg-[#F5F5F5] transition-colors text-[#555]">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+
+    <!-- PROGRESS -->
+    <div class="px-5 sm:px-6 pt-4 pb-2 shrink-0">
+      <div id="progressBar" class="flex items-center gap-1.5 sm:gap-2"></div>
+    </div>
+
+    <!-- CONTENT -->
+    <div class="flex-1 overflow-y-auto px-5 sm:px-6 py-4">
+
+      <!-- KORAK 0: KORPA -->
+      <div data-step="0" class="flex flex-col gap-4">
+        <a href="tel:+381629658205" class="flex items-center gap-3 bg-[#FEF3C7] border border-[#FCD34D] px-4 py-3 hover:bg-[#FDE68A] transition-colors no-underline">
+          <div class="shrink-0 w-9 h-9 rounded-full bg-[#F59E0B] flex items-center justify-center text-white">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12a19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 3.6 1.28h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L7.91 9a16 16 0 0 0 6 6l1.08-1.08a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 21.73 16z"/>
+            </svg>
+          </div>
+          <div class="flex-1 min-w-0">
+            <p class="text-[15px] font-bold text-[#78350F] leading-snug">Poručite telefonom</p>
+            <p class="text-[15px] text-[#92400E]">Pozovite +381 62 9658205 za brzu porudžbinu</p>
+          </div>
+          <span class="hidden sm:inline-flex shrink-0 text-[15px] font-bold text-[#78350F]">Pozovi →</span>
+        </a>
+
+        <div class="flex gap-3 sm:gap-4 p-3 sm:p-4 border border-[#EFEFEF]">
+          <div class="shrink-0 w-[80px] h-[80px] sm:w-[96px] sm:h-[96px] overflow-hidden bg-[#F5F5F5]">
+            <img src="https://placehold.co/200x200/F5F5F5/CCCCCC?text=Proizvod" alt="Proizvod" class="w-full h-full object-cover" />
+          </div>
+          <div class="flex-1 min-w-0 flex flex-col">
+            <p class="text-[15px] sm:text-[16px] font-semibold text-black leading-snug line-clamp-2 mb-1">Teleskopske Aluminijumske Merdevine 3,8m</p>
+            <span class="text-[15px] text-[#888] mb-2">12.500,00 RSD</span>
+            <div class="mt-auto flex items-center justify-between gap-3">
+              <div class="flex items-center border border-[#E0E0E0] overflow-hidden">
+                <button onclick="promeniKolicinu(-1)" class="w-8 h-8 flex items-center justify-center hover:bg-[#F5F5F5] text-black text-[16px]">−</button>
+                <span id="kolicinaSpan" class="w-8 text-center text-[15px] font-bold text-black">1</span>
+                <button onclick="promeniKolicinu(1)" class="w-8 h-8 flex items-center justify-center hover:bg-[#F5F5F5] text-black text-[16px]">+</button>
+              </div>
+              <span id="cenaProizvoda" class="text-[15px] sm:text-[16px] font-bold text-[#E8192C]">12.500,00 RSD</span>
+            </div>
+          </div>
+        </div>
+
+        <div id="upsellWrap" class="relative p-3 sm:p-4 border-2 border-dashed border-[#F2C862] bg-[#FFFBEB] transition-colors">
+          <div class="absolute -top-2.5 left-4 px-2 py-0.5 bg-[#E8192C] text-white text-[15px] font-bold">SPECIJALNA PONUDA</div>
+          <div class="flex gap-3 sm:gap-4 mt-1">
+            <div class="shrink-0 w-[64px] h-[64px] sm:w-[80px] sm:h-[80px] overflow-hidden bg-white">
+              <img src="https://placehold.co/200x200/F5F5F5/CCCCCC?text=Dodatak" alt="" class="w-full h-full object-cover" />
+            </div>
+            <div class="flex-1 min-w-0">
+              <p class="text-[15px] sm:text-[16px] font-semibold text-black leading-snug">Zaštitne Rukavice Radne</p>
+              <p class="text-[15px] text-[#666] mt-0.5">Dodajte uz svoju porudžbinu po sniženoj ceni</p>
+              <div class="flex items-center gap-2 mt-1.5">
+                <span class="text-[15px] text-[#999] line-through">1.500,00 RSD</span>
+                <span class="text-[16px] font-bold text-[#E8192C]">990,00 RSD</span>
+              </div>
+            </div>
+          </div>
+          <button id="upsellBtn" onclick="toggleUpsell()" class="mt-3 w-full py-2.5 text-[15px] font-bold transition-colors bg-[#F2C862] text-black hover:bg-[#E5B84F]">
+            + Dodaj uz porudžbinu
+          </button>
+        </div>
+
+        <div class="border-t border-[#F0F0F0] pt-3 flex items-center justify-between">
+          <span class="text-[16px] font-medium text-[#555]">Ukupno:</span>
+          <span id="ukupnoCena" class="text-[22px] font-bold text-black">12.500,00 RSD</span>
+        </div>
+      </div>
+
+      <!-- KORAK 1: PODACI -->
+      <div data-step="1" hidden class="flex flex-col gap-4">
+        <div>
+          <p class="text-[15px] font-semibold text-black mb-2">Tip kupca</p>
+          <div class="grid grid-cols-2 gap-2">
+            <button id="tipFizicko" onclick="postaviTip('fizicko')" class="py-3 border-2 text-[15px] font-semibold transition-colors border-[#E8192C] bg-[#FEF2F2] text-[#E8192C]">Fizičko lice</button>
+            <button id="tipPravno" onclick="postaviTip('pravno')" class="py-3 border-2 text-[15px] font-semibold transition-colors border-[#E0E0E0] bg-white text-[#555] hover:border-[#999]">Pravno lice</button>
+          </div>
+        </div>
+
+        <div id="poljaFizicko" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="text-[15px] font-medium text-[#555] mb-1.5 block">Ime *</label>
+            <input id="ime" oninput="proveriPodatke()" type="text" class="w-full border border-[#E0E0E0] px-3 py-2.5 text-[15px] outline-none focus:border-[#E8192C] transition-colors" />
+          </div>
+          <div>
+            <label class="text-[15px] font-medium text-[#555] mb-1.5 block">Prezime *</label>
+            <input id="prezime" oninput="proveriPodatke()" type="text" class="w-full border border-[#E0E0E0] px-3 py-2.5 text-[15px] outline-none focus:border-[#E8192C] transition-colors" />
+          </div>
+        </div>
+
+        <div id="poljaPravno" hidden class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="text-[15px] font-medium text-[#555] mb-1.5 block">Naziv firme *</label>
+            <input id="firma" oninput="proveriPodatke()" type="text" class="w-full border border-[#E0E0E0] px-3 py-2.5 text-[15px] outline-none focus:border-[#E8192C] transition-colors" />
+          </div>
+          <div>
+            <label class="text-[15px] font-medium text-[#555] mb-1.5 block">PIB *</label>
+            <input id="pib" oninput="proveriPodatke()" type="text" class="w-full border border-[#E0E0E0] px-3 py-2.5 text-[15px] outline-none focus:border-[#E8192C] transition-colors" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="text-[15px] font-medium text-[#555] mb-1.5 block">Broj telefona *</label>
+            <input id="telefon" oninput="proveriPodatke()" type="tel" class="w-full border border-[#E0E0E0] px-3 py-2.5 text-[15px] outline-none focus:border-[#E8192C] transition-colors" />
+          </div>
+          <div>
+            <label class="text-[15px] font-medium text-[#555] mb-1.5 block">Email *</label>
+            <input id="email" oninput="proveriPodatke()" type="email" class="w-full border border-[#E0E0E0] px-3 py-2.5 text-[15px] outline-none focus:border-[#E8192C] transition-colors" />
+          </div>
+        </div>
+
+        <div>
+          <label class="text-[15px] font-medium text-[#555] mb-1.5 block">Adresa *</label>
+          <input id="adresa" oninput="proveriPodatke()" type="text" class="w-full border border-[#E0E0E0] px-3 py-2.5 text-[15px] outline-none focus:border-[#E8192C] transition-colors" />
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="text-[15px] font-medium text-[#555] mb-1.5 block">Grad *</label>
+            <input id="grad" oninput="proveriPodatke()" type="text" class="w-full border border-[#E0E0E0] px-3 py-2.5 text-[15px] outline-none focus:border-[#E8192C] transition-colors" />
+          </div>
+          <div>
+            <label class="text-[15px] font-medium text-[#555] mb-1.5 block">Poštanski broj *</label>
+            <input id="zip" oninput="proveriPodatke()" type="text" class="w-full border border-[#E0E0E0] px-3 py-2.5 text-[15px] outline-none focus:border-[#E8192C] transition-colors" />
+          </div>
+        </div>
+
+        <div>
+          <label class="text-[15px] font-medium text-[#555] mb-1.5 block">Napomena (opciono)</label>
+          <textarea id="napomena" rows="3" placeholder="Posebne napomene za kurira ili prodavca..." class="w-full border border-[#E0E0E0] px-3 py-2.5 text-[15px] outline-none resize-none focus:border-[#E8192C] transition-colors"></textarea>
+        </div>
+      </div>
+
+      <!-- KORAK 2: PLACANJE -->
+      <div data-step="2" hidden class="flex flex-col gap-3">
+        <p class="text-[15px] text-[#555] mb-1">Izaberite način plaćanja:</p>
+
+        <div id="placanjeOpcije" class="flex flex-col gap-3"></div>
+
+        <div id="formaKartica" hidden class="mt-2 p-4 border border-[#E0E0E0] bg-white">
+          <div class="flex items-center justify-between mb-3">
+            <p class="text-[15px] font-bold text-black">Podaci o kartici</p>
+            <div class="flex items-center gap-1.5 text-[15px] text-[#16a34a] font-medium">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+              </svg>
+              Sigurno plaćanje
+            </div>
+          </div>
+
+          <div class="flex flex-col gap-3">
+            <div>
+              <label class="text-[15px] font-medium text-[#555] mb-1.5 block">Broj kartice *</label>
+              <div class="relative">
+                <input id="karticaBroj" oninput="formatBrojKartice(this);proveriKarticu()" type="text" inputmode="numeric" placeholder="0000 0000 0000 0000" class="w-full border border-[#E0E0E0] px-3 py-2.5 pr-12 text-[15px] outline-none focus:border-[#E8192C] transition-colors tracking-wider" />
+                <div class="absolute right-3 top-1/2 -translate-y-1/2 flex gap-1">
+                  <div class="w-7 h-5 bg-gradient-to-r from-[#1a1f71] to-[#2b3a8a] flex items-center justify-center text-white text-[15px] font-bold italic">V</div>
+                  <div class="w-7 h-5 bg-white border border-[#E0E0E0] flex items-center justify-center">
+                    <div class="flex"><div class="w-2.5 h-2.5 rounded-full bg-[#EB001B] -mr-1"></div><div class="w-2.5 h-2.5 rounded-full bg-[#F79E1B] opacity-80"></div></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div>
+              <label class="text-[15px] font-medium text-[#555] mb-1.5 block">Ime vlasnika kartice *</label>
+              <input id="karticaIme" oninput="this.value=this.value.toUpperCase();proveriKarticu()" type="text" placeholder="MARKO PETROVIĆ" class="w-full border border-[#E0E0E0] px-3 py-2.5 text-[15px] outline-none focus:border-[#E8192C] transition-colors" />
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="text-[15px] font-medium text-[#555] mb-1.5 block">Datum isteka *</label>
+                <input id="karticaIstice" oninput="formatIstice(this);proveriKarticu()" type="text" inputmode="numeric" placeholder="MM/GG" class="w-full border border-[#E0E0E0] px-3 py-2.5 text-[15px] outline-none focus:border-[#E8192C] transition-colors" />
+              </div>
+              <div>
+                <label class="text-[15px] font-medium text-[#555] mb-1.5 block">CVV *</label>
+                <input id="karticaCvv" oninput="this.value=this.value.replace(/\D/g,'').slice(0,4);proveriKarticu()" type="text" inputmode="numeric" placeholder="123" class="w-full border border-[#E0E0E0] px-3 py-2.5 text-[15px] outline-none focus:border-[#E8192C] transition-colors" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="mt-3 p-4 bg-[#FAFAFA] border border-[#EFEFEF]">
+          <p class="text-[15px] font-bold text-black mb-2">Pregled porudžbine</p>
+          <div class="flex justify-between text-[15px] text-[#555] mb-1">
+            <span id="sumProizvod">Teleskopske Aluminijumske Merdevine 3,8m × 1</span>
+            <span id="sumProizvodCena">12.500,00 RSD</span>
+          </div>
+          <div id="sumUpsellRow" hidden class="flex justify-between text-[15px] text-[#555] mb-1">
+            <span>Zaštitne Rukavice Radne</span>
+            <span>990,00 RSD</span>
+          </div>
+          <div class="flex justify-between text-[15px] text-[#555] mb-2">
+            <span>Dostava</span>
+            <span class="text-[#16a34a] font-semibold">Besplatna</span>
+          </div>
+          <div class="border-t border-[#E0E0E0] pt-2 flex justify-between">
+            <span class="text-[16px] font-bold text-black">Ukupno za platiti</span>
+            <span id="sumUkupno" class="text-[18px] font-bold text-[#E8192C]">12.500,00 RSD</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- KORAK 3: ZAHVALNICA -->
+      <div data-step="3" hidden class="flex flex-col items-center text-center py-4 sm:py-8">
+        <div class="w-20 h-20 rounded-full bg-[#DCFCE7] flex items-center justify-center mb-5">
+          <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+        </div>
+        <h3 class="text-[24px] sm:text-[28px] font-bold text-black mb-2">Hvala na porudžbini!</h3>
+        <p class="text-[15px] sm:text-[16px] text-[#555] max-w-[420px] mb-5 leading-relaxed">
+          Vaša porudžbina je uspešno primljena. Kontaktiraćemo vas uskoro radi potvrde i dostavićemo paket u najkraćem roku.
+        </p>
+        <div class="bg-[#F9FAFB] border border-[#E5E7EB] px-5 py-4 w-full max-w-[420px] mb-5">
+          <p class="text-[15px] text-[#666] mb-1">Broj porudžbine</p>
+          <p id="brojPorudzbine" class="text-[20px] font-bold text-black tracking-wider">#AR-000000</p>
+        </div>
+        <p class="text-[15px] text-[#888]">Potvrda i detalji su poslati na <span id="zahvalnicaEmail" class="font-semibold text-black">vaš email</span></p>
+      </div>
+    </div>
+
+    <!-- FOOTER -->
+    <div class="border-t border-[#F0F0F0] px-5 sm:px-6 py-4 shrink-0 bg-white" id="footer"></div>
+  </div>
+</div>
+
+<script>
+const KORACI = ["Korpa", "Podaci", "Plaćanje", "Gotovo"];
+const NASLOVI = ["Pregled Korpe", "Vaši Podaci", "Način Plaćanja", "Hvala na Porudžbini"];
+const CENA_PROIZVODA = 12500;
+const CENA_UPSELL = 990;
+
+let korak = 0;
+let kolicina = 1;
+let upsellDodato = false;
+let tipKupca = "fizicko";
+let nacinPlacanja = "pouzece";
+
+function formatCena(n) {
+  return n.toLocaleString("sr-RS").replace(/,/g, ".") + ",00 RSD";
+}
+
+function otvoriCheckout() {
+  korak = 0; kolicina = 1; upsellDodato = false;
+  document.getElementById('checkout').hidden = false;
+  document.getElementById('checkout').onclick = (e) => { if (e.target.id === 'checkout') zatvoriCheckout(); };
+  document.body.style.overflow = 'hidden';
+  azurirajSve();
+}
+function zatvoriCheckout() {
+  document.getElementById('checkout').hidden = true;
+  document.body.style.overflow = '';
+}
+function next() { korak = Math.min(korak + 1, 3); azurirajSve(); }
+function prev() { korak = Math.max(korak - 1, 0); azurirajSve(); }
+
+function promeniKolicinu(d) {
+  kolicina = Math.max(1, kolicina + d);
+  azurirajCene();
+}
+function toggleUpsell() {
+  upsellDodato = !upsellDodato;
+  const wrap = document.getElementById('upsellWrap');
+  const btn = document.getElementById('upsellBtn');
+  if (upsellDodato) {
+    wrap.classList.remove('border-[#F2C862]','bg-[#FFFBEB]');
+    wrap.classList.add('border-[#16a34a]','bg-[#F0FDF4]');
+    btn.classList.remove('bg-[#F2C862]','text-black','hover:bg-[#E5B84F]');
+    btn.classList.add('bg-[#16a34a]','text-white','hover:bg-[#15803d]');
+    btn.textContent = '✓ Dodato u korpu';
+  } else {
+    wrap.classList.add('border-[#F2C862]','bg-[#FFFBEB]');
+    wrap.classList.remove('border-[#16a34a]','bg-[#F0FDF4]');
+    btn.classList.add('bg-[#F2C862]','text-black','hover:bg-[#E5B84F]');
+    btn.classList.remove('bg-[#16a34a]','text-white','hover:bg-[#15803d]');
+    btn.textContent = '+ Dodaj uz porudžbinu';
+  }
+  azurirajCene();
+}
+function azurirajCene() {
+  document.getElementById('kolicinaSpan').textContent = kolicina;
+  document.getElementById('cenaProizvoda').textContent = formatCena(CENA_PROIZVODA * kolicina);
+  const ukupno = CENA_PROIZVODA * kolicina + (upsellDodato ? CENA_UPSELL : 0);
+  document.getElementById('ukupnoCena').textContent = formatCena(ukupno);
+  document.getElementById('sumProizvod').textContent = `Teleskopske Aluminijumske Merdevine 3,8m × ${kolicina}`;
+  document.getElementById('sumProizvodCena').textContent = formatCena(CENA_PROIZVODA * kolicina);
+  document.getElementById('sumUpsellRow').hidden = !upsellDodato;
+  document.getElementById('sumUkupno').textContent = formatCena(ukupno);
+}
+
+function postaviTip(t) {
+  tipKupca = t;
+  const fizickoBtn = document.getElementById('tipFizicko');
+  const pravnoBtn = document.getElementById('tipPravno');
+  const aktivne = ['border-[#E8192C]','bg-[#FEF2F2]','text-[#E8192C]'];
+  const neaktivne = ['border-[#E0E0E0]','bg-white','text-[#555]','hover:border-[#999]'];
+  fizickoBtn.className = 'py-3 border-2 text-[15px] font-semibold transition-colors ' + (t === 'fizicko' ? aktivne.join(' ') : neaktivne.join(' '));
+  pravnoBtn.className = 'py-3 border-2 text-[15px] font-semibold transition-colors ' + (t === 'pravno' ? aktivne.join(' ') : neaktivne.join(' '));
+  document.getElementById('poljaFizicko').hidden = t !== 'fizicko';
+  document.getElementById('poljaPravno').hidden = t !== 'pravno';
+  proveriPodatke();
+}
+
+function proveriPodatke() {
+  const v = id => (document.getElementById(id).value || '').trim();
+  const zajednicko = v('telefon') && v('email') && v('adresa') && v('grad') && v('zip');
+  const ok = tipKupca === 'fizicko' ? (v('ime') && v('prezime') && zajednicko) : (v('firma') && v('pib') && zajednicko);
+  const btn = document.getElementById('btnNext1');
+  if (btn) btn.disabled = !ok;
+}
+
+function renderPlacanje() {
+  const opcije = [
+    { v: "pouzece", n: "Plaćanje pouzećem", o: "Platite kuriru pri preuzimanju paketa", icon: "💵" },
+    { v: "kartica", n: "Platna kartica", o: "Sigurno plaćanje karticom (Visa, Mastercard)", icon: "💳" },
+    { v: "racun", n: "Uplata na račun", o: "Uplatite preko predračuna pre slanja", icon: "🏦" },
+  ];
+  document.getElementById('placanjeOpcije').innerHTML = opcije.map(opt => {
+    const akt = nacinPlacanja === opt.v;
+    return `<button onclick="postaviPlacanje('${opt.v}')" class="flex items-start gap-3 p-4 border-2 text-left transition-colors ${akt?'border-[#E8192C] bg-[#FEF2F2]':'border-[#E0E0E0] bg-white hover:border-[#999]'}">
+      <div class="shrink-0 text-[24px]">${opt.icon}</div>
+      <div class="flex-1 min-w-0">
+        <p class="text-[15px] font-bold text-black">${opt.n}</p>
+        <p class="text-[15px] text-[#666] mt-0.5">${opt.o}</p>
+      </div>
+      <div class="shrink-0 w-5 h-5 rounded-full border-2 flex items-center justify-center mt-0.5 ${akt?'border-[#E8192C] bg-[#E8192C]':'border-[#CCC]'}">
+        ${akt?'<div class="w-2 h-2 rounded-full bg-white"></div>':''}
+      </div>
+    </button>`;
+  }).join('');
+  document.getElementById('formaKartica').hidden = nacinPlacanja !== 'kartica';
+  proveriKarticu();
+}
+function postaviPlacanje(v) { nacinPlacanja = v; renderPlacanje(); }
+
+function formatBrojKartice(el) {
+  const cisto = el.value.replace(/\D/g, '').slice(0, 16);
+  el.value = cisto.replace(/(.{4})/g, '$1 ').trim();
+}
+function formatIstice(el) {
+  let cisto = el.value.replace(/\D/g, '').slice(0, 4);
+  if (cisto.length >= 3) cisto = cisto.slice(0, 2) + '/' + cisto.slice(2);
+  el.value = cisto;
+}
+function proveriKarticu() {
+  const btn = document.getElementById('btnPotvrdi');
+  if (!btn) return;
+  if (nacinPlacanja !== 'kartica') { btn.disabled = false; return; }
+  const broj = (document.getElementById('karticaBroj').value || '').replace(/\s/g,'');
+  const ime = (document.getElementById('karticaIme').value || '').trim();
+  const ist = (document.getElementById('karticaIstice').value || '');
+  const cvv = (document.getElementById('karticaCvv').value || '');
+  btn.disabled = !(broj.length === 16 && ime && ist.length === 5 && cvv.length >= 3);
+}
+
+function renderProgress() {
+  document.getElementById('progressBar').innerHTML = KORACI.map((nazivKoraka, i) => {
+    const zavrsen = i < korak, aktivan = i === korak;
+    const krug = zavrsen ? 'bg-[#16a34a] text-white' : aktivan ? 'bg-[#E8192C] text-white' : 'bg-[#F0F0F0] text-[#999]';
+    const sadrzaj = zavrsen ? `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>` : (i+1);
+    const linija = i < KORACI.length - 1 ? `<div class="flex-1 h-[2px] mx-1.5 sm:mx-2 mb-5 sm:mb-6 transition-colors ${zavrsen?'bg-[#16a34a]':'bg-[#F0F0F0]'}"></div>` : '';
+    return `<div class="flex items-center flex-1 last:flex-none">
+      <div class="flex flex-col items-center gap-1.5">
+        <div class="w-7 h-7 sm:w-8 sm:h-8 rounded-full flex items-center justify-center text-[15px] font-bold transition-colors ${krug}">${sadrzaj}</div>
+        <span class="text-[15px] font-medium hidden sm:block ${aktivan?'text-black':'text-[#888]'}">${nazivKoraka}</span>
+      </div>
+      ${linija}
+    </div>`;
+  }).join('');
+}
+
+function renderFooter() {
+  const f = document.getElementById('footer');
+  if (korak === 0) {
+    f.innerHTML = `<div class="flex gap-3">
+      <button onclick="zatvoriCheckout()" class="flex-1 sm:flex-none sm:px-6 py-3 border border-[#E0E0E0] text-[#555] text-[15px] font-bold hover:bg-[#F5F5F5] transition-colors">Otkaži</button>
+      <button onclick="next()" class="flex-1 bg-[#E8192C] text-white text-[15px] font-bold py-3 hover:bg-[#c8111f] transition-colors">Nastavi →</button>
+    </div>`;
+  } else if (korak === 1) {
+    f.innerHTML = `<div class="flex gap-3">
+      <button onclick="prev()" class="px-4 sm:px-6 py-3 border border-[#E0E0E0] text-[#555] text-[15px] font-bold hover:bg-[#F5F5F5] transition-colors">← Nazad</button>
+      <button id="btnNext1" onclick="next()" disabled class="flex-1 bg-[#E8192C] text-white text-[15px] font-bold py-3 hover:bg-[#c8111f] transition-colors disabled:opacity-40 disabled:cursor-not-allowed">Nastavi →</button>
+    </div>`;
+    proveriPodatke();
+  } else if (korak === 2) {
+    f.innerHTML = `<div class="flex gap-3">
+      <button onclick="prev()" class="px-4 sm:px-6 py-3 border border-[#E0E0E0] text-[#555] text-[15px] font-bold hover:bg-[#F5F5F5] transition-colors">← Nazad</button>
+      <button id="btnPotvrdi" onclick="next()" class="flex-1 bg-[#16a34a] text-white text-[15px] font-bold py-3 hover:bg-[#15803d] transition-colors disabled:opacity-40 disabled:cursor-not-allowed">Potvrdi porudžbinu</button>
+    </div>`;
+    proveriKarticu();
+  } else {
+    f.innerHTML = `<button onclick="zatvoriCheckout()" class="w-full bg-black text-white text-[15px] font-bold py-3 hover:bg-[#333] transition-colors">Zatvori</button>`;
+  }
+}
+
+function azurirajSve() {
+  document.getElementById('popupNaslov').textContent = NASLOVI[korak];
+  document.querySelectorAll('[data-step]').forEach(el => {
+    el.hidden = parseInt(el.dataset.step) !== korak;
+  });
+  renderProgress();
+  renderFooter();
+  if (korak === 0) azurirajCene();
+  if (korak === 2) renderPlacanje();
+  if (korak === 3) {
+    document.getElementById('brojPorudzbine').textContent = '#AR-' + Math.floor(100000 + Math.random()*900000);
+    const em = (document.getElementById('email').value || '').trim();
+    document.getElementById('zahvalnicaEmail').textContent = em || 'vaš email';
+  }
+}
+
+document.addEventListener('keydown', (e) => {
+  if (!document.getElementById('checkout').hidden && e.key === 'Escape') zatvoriCheckout();
+});
+</script>
+
+</body>
+</html>
